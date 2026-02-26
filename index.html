@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ENSC 833 – AQM Shootout in ns-3</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            max-width: 980px; margin: 40px auto; padding: 0 18px; line-height: 1.6; color:#111; }
+        header { border-bottom: 1px solid #ddd; padding-bottom: 14px; margin-bottom: 22px; }
+        h1 { margin: 0 0 6px; font-size: 28px; }
+        .meta { color: #444; font-size: 14px; }
+        section { margin: 22px 0; }
+        h2 { margin-bottom: 10px; font-size: 20px; }
+        .card { background: #fafafa; border: 1px solid #e6e6e6; border-radius: 12px; padding: 14px 16px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+        code, pre { background: #f2f2f2; border-radius: 10px; }
+        code { padding: 2px 6px; }
+        pre { padding: 12px 14px; overflow: auto; }
+        a { color: #0b57d0; }
+        .tag { display:inline-block; font-size:12px; padding:3px 8px; border:1px solid #ddd; border-radius:999px; background:#fff; margin-right:6px; }
+        .muted { color:#555; }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>AQM Shootout in ns-3: Quantifying Bufferbloat and Latency–Throughput Trade-offs in Home Networks</h1>
+    <div class="meta">
+        <strong>Course:</strong> ENSC 833 – Network Protocols and Performance<br/>
+        <strong>Student:</strong> Nishant Hulwan &nbsp;|&nbsp;
+        <strong>SFU ID:</strong> 301642555 &nbsp;|&nbsp;
+        <strong>Email:</strong> <a href="mailto:ngh2@sfu.ca">ngh2@sfu.ca</a><br/>
+        <strong>Term:</strong> Spring 2026
+    </div>
+</header>
+
+<section class="card">
+    <div>
+        <span class="tag">ns-3</span>
+        <span class="tag">Bufferbloat</span>
+        <span class="tag">AQM</span>
+        <span class="tag">FQ-CoDel</span>
+        <span class="tag">PIE</span>
+        <span class="tag">RED</span>
+        <span class="tag">ECN (stretch)</span>
+    </div>
+    <h2 style="margin-top:10px;">Abstract</h2>
+    <p>
+        Bufferbloat, excessive latency caused by oversized network buffers under load, remains a persistent
+        problem in home and edge networks. This project proposes a systematic evaluation of Active Queue
+        Management (AQM) algorithms using the ns-3 network simulator to identify configurations that best
+        mitigate delay while preserving throughput and fairness. A dumbbell topology will be used to emulate
+        a residential bottleneck link with realistic propagation delays. Traffic will consist of 1 to N long-lived
+        TCP flows competing with a latency-sensitive UDP flow representative of gaming or voice applications.
+        The study will compare FQ-CoDel, PIE, and RED across parameter sweeps of bottleneck capacity, base RTT,
+        queue discipline, and TCP congestion control variants such as CUBIC, BBR, and DCTCP. Key metrics include
+        95th percentile queueing delay, end-to-end latency, aggregate throughput, fairness using Jain’s index,
+        and packet drop or mark rates. A stretch goal will enable Explicit Congestion Notification (ECN) to contrast
+        marking-based and drop-based behaviors. The outcome will be a reproducible ns-3 experiment framework,
+        comparative performance plots, and a recommendation matrix mapping optimal AQM choices to traffic mixes
+        and network conditions typical of home environments.
+    </p>
+</section>
+
+<section>
+    <h2>1) Motivation & Problem Statement</h2>
+    <p>
+        Home networks often exhibit <strong>bufferbloat</strong>: large device buffers absorb bursts but can introduce
+        sustained queueing delay under congestion. This harms interactive applications (gaming/VoIP) even when
+        throughput remains high. This project quantifies the trade-offs between:
+        <strong>(i)</strong> latency/queueing delay, <strong>(ii)</strong> throughput, and <strong>(iii)</strong> fairness
+        for different AQM designs under realistic “many downloads + one interactive flow” workloads.
+    </p>
+</section>
+
+<section class="grid">
+    <div class="card">
+        <h2>2) Topology & Network Model</h2>
+        <ul>
+            <li><strong>Topology:</strong> Dumbbell (multiple senders → bottleneck → multiple receivers)</li>
+            <li><strong>Bottleneck link:</strong> Capacity sweep (e.g., 10–200 Mbps) to represent typical home uplink/downlink</li>
+            <li><strong>Base RTT:</strong> RTT sweep (e.g., 10–100 ms) to capture local vs wider-area paths</li>
+            <li><strong>Queueing location:</strong> Bottleneck device queue discipline (AQM under test)</li>
+            <li><strong>AQM algorithms:</strong> FQ-CoDel, PIE, RED</li>
+        </ul>
+        <p class="muted">
+            (You can adjust sweep ranges to match your target “home network” scenario.)
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>3) Traffic Workload</h2>
+        <ul>
+            <li><strong>Bulk traffic:</strong> 1 to N long-lived TCP flows (file downloads / streaming)</li>
+            <li><strong>Interactive traffic:</strong> 1 UDP flow (gaming/voice-like)</li>
+            <li><strong>TCP variants:</strong> CUBIC, BBR, DCTCP (where applicable)</li>
+            <li><strong>Run structure:</strong> Warm-up → steady-state measurement window</li>
+        </ul>
+        <p class="muted">
+            Workload is designed to stress the queue and reveal delay spikes and tail latency.
+        </p>
+    </div>
+</section>
+
+<section>
+    <h2>4) Experimental Variables (Parameter Sweeps)</h2>
+    <ul>
+        <li><strong>AQM / queue discipline:</strong> FQ-CoDel vs PIE vs RED</li>
+        <li><strong>Bottleneck capacity:</strong> [fill in your sweep values]</li>
+        <li><strong>Base RTT:</strong> [fill in your sweep values]</li>
+        <li><strong>Queue limit / target delay knobs:</strong> [document defaults + any tuned ranges]</li>
+        <li><strong>TCP congestion control:</strong> CUBIC / BBR / DCTCP</li>
+        <li><strong>ECN (stretch):</strong> off vs on (marking vs dropping)</li>
+    </ul>
+</section>
+
+<section class="card">
+    <h2>5) Metrics</h2>
+    <ul>
+        <li><strong>Queueing delay (tail):</strong> 95th percentile queueing delay at the bottleneck</li>
+        <li><strong>End-to-end latency:</strong> UDP packet delay distribution (mean / p95 / max)</li>
+        <li><strong>Throughput:</strong> Aggregate TCP goodput (and per-flow goodput)</li>
+        <li><strong>Fairness:</strong> Jain’s fairness index across TCP flows</li>
+        <li><strong>Loss/mark behavior:</strong> drop rate and (if ECN) marking rate</li>
+    </ul>
+</section>
+
+<section>
+    <h2>6) Results</h2>
+    <p>
+        This section will include plots comparing AQMs under each scenario. Suggested figures:
+    </p>
+    <ul>
+        <li><strong>Tail latency vs throughput</strong> (e.g., p95 latency on x-axis, aggregate throughput on y-axis)</li>
+        <li><strong>Queue delay CDF</strong> for each AQM under the same conditions</li>
+        <li><strong>Per-flow throughput</strong> + Jain’s fairness across N TCP flows</li>
+        <li><strong>Drop/mark rate</strong> vs offered load or RTT</li>
+    </ul>
+
+    <p class="muted">
+        Place images in a <code>figures/</code> folder and embed like:
+    </p>
+    <pre><code>&lt;img src="figures/latency_throughput.png" alt="Latency vs Throughput" style="max-width:100%; border:1px solid #ddd; border-radius:12px;"&gt;</code></pre>
+
+    <!-- Example embed (uncomment once you have the file)
+    <img src="figures/latency_throughput.png" alt="Latency vs Throughput"
+         style="max-width:100%; border:1px solid #ddd; border-radius:12px;">
+    -->
+</section>
+
+<section class="card">
+    <h2>7) Reproducibility</h2>
+    <ul>
+        <li><strong>Code repo:</strong> <a href="[ADD YOUR GITHUB PAGES OR REPO LINK]">[Add link]</a></li>
+        <li><strong>ns-3 version:</strong> [e.g., ns-3.XX]</li>
+        <li><strong>How to run:</strong></li>
+    </ul>
+
+    <pre><code># example commands (replace with your script + args)
+./waf configure
+./waf --run "aqm-shootout --aqm=FqCoDel --tcp=Cubic --rtt=40ms --bw=50Mbps --flows=8 --ecn=0"
+./waf --run "aqm-shootout --aqm=Pie --tcp=Bbr --rtt=40ms --bw=50Mbps --flows=8 --ecn=1"
+</code></pre>
+
+    <ul>
+        <li><strong>Outputs:</strong> raw traces (.pcap/.csv) + generated plots in <code>results/</code> and <code>figures/</code></li>
+        <li><strong>Experiment matrix:</strong> a single config file enumerating sweeps (recommended)</li>
+    </ul>
+</section>
+
+<section>
+    <h2>8) Expected Outcome / Recommendation Matrix</h2>
+    <p>
+        Final deliverable will include a small “decision guide” mapping optimal AQM choices to conditions
+        typical of home networks (capacity/RTT/flow count and traffic mix). Example table columns:
+        <strong>Scenario</strong>, <strong>Best AQM</strong>, <strong>Key knob settings</strong>, <strong>Observed trade-off</strong>.
+    </p>
+</section>
+
+<section>
+    <h2>References</h2>
+    <ol>
+        <li>Nichols, K., and Jacobson, V. (2012). <em>Controlling Queue Delay (CoDel)</em>. ACM Queue, 10(5).</li>
+        <li>Hoeiland-Joergensen, T., McKenney, P., Taht, D., Gettys, J., and Dumazet, E. (2015).
+            <em>The FlowQueue CoDel Packet Scheduler and Active Queue Management Algorithm</em>. RFC 8290, IETF.</li>
+        <li>Pan, R., Natarajan, P., Baker, F., and VerSteeg, B. (2013).
+            <em>PIE: A Lightweight Control Scheme to Address the Bufferbloat Problem</em>. RFC 8033, IETF.</li>
+        <li>Floyd, S., and Jacobson, V. (1993). <em>Random Early Detection Gateways for Congestion Avoidance</em>.
+            IEEE/ACM Transactions on Networking, 1(4), 397–413.</li>
+        <li>ns-3 Consortium. (2023). <em>ns-3 Network Simulator Documentation</em>. https://www.nsnam.org/docs/</li>
+    </ol>
+</section>
+
+</body>
+</html>
